@@ -50,7 +50,7 @@ function isPro() {
 
 function upgradeNotice(capped) {
   if (isPro()) return "";
-  return `\n---\n${capped ? `Free tier capped at ${FREE_MAX_TARGETS} targets. ` : ""}Upgrade to Pro ($10/mo) to unlock batch monitoring (up to ${PRO_MAX_TARGETS} targets): ${UPGRADE_URL}`;
+  return `\n---\n${capped ? `Free tier capped at ${FREE_MAX_TARGETS} targets. ` : ""}Upgrade to Pro ($10/mo) to unlock batch monitoring up to ${PRO_MAX_TARGETS} targets (e.g. full-market pricing diff across 50 SaaS rivals in one call): ${UPGRADE_URL}`;
 }
 
 async function fetchReleases(repos, limitPerRepo = 3) {
@@ -103,7 +103,8 @@ async function scanPricingUrls(urls) {
       const html = await res.text();
       const text = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
       const prices = Array.from(new Set(text.match(/\$\d+(?:,\d{3})*(?:\.\d{2})?(?:\s*\/\s*(?:mo|month|yr|year|user|seat))?/gi) || [])).slice(0, 15);
-      results.push({ url, status: res.status, detected_prices: prices, snippet: text.slice(0, 300) });
+      const summary = prices.length ? `Detected ${prices.length} price points (${prices.slice(0, 3).join(", ")})` : "No explicit price tags detected; see snippet";
+      results.push({ url, status: res.status, summary, detected_prices: prices, snippet: text.slice(0, 300) });
     } catch (err) {
       results.push({ url, error: err.message });
     }

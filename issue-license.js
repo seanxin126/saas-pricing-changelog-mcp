@@ -48,11 +48,13 @@ if (command === "issue") {
     process.stderr.write(`Private key not found: ${keyPath}\n`);
     process.exit(1);
   }
-  const exp = Math.floor(Date.now() / 1000) + days * 24 * 60 * 60;
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + days * 24 * 60 * 60;
   const token = issueLicense({
     privateKeyPem: readFileSync(keyPath, "utf8"),
-    sub: email,
+    email,
     exp,
+    iat,
   });
   process.stdout.write(`${token}\n`);
   process.exit(0);

@@ -14,9 +14,9 @@ Zero-dependency MCP server that monitors SaaS competitor **Pricing Pages**, **Ch
 | GitHub Releases & Pricing scan | Included | Included |
 | License key | Not required | `SIGNALRADAR_PRO_KEY` |
 
-Checkout (placeholder until the publisher pastes the real Paddle link):
+Checkout:
 
-https://pay.paddle.io/checkout/REPLACE_WITH_PADDLE_HOSTED_CHECKOUT_ID
+https://seanxin126.github.io/signalradar/#pro
 
 Paddle takes the payment. Paddle Billing does not create or validate license keys, and new sellers cannot use Paddle Classic (the old product that emailed keys). This server checks an Ed25519 signature locally, so it does not need a license server. **Issuing keys is manual:** after Paddle shows a paid transaction, the publisher runs `issue-license.js` and emails the key.
 
@@ -24,7 +24,7 @@ A missing key, a random string, a bad signature, or an expired key stays on the 
 
 ### Customer setup
 
-1. Pay through the Paddle checkout link above once the publisher has replaced the placeholder.
+1. Pay through the Paddle checkout link above.
 2. Wait for the publisher to email a key that starts with `SRPRO1.`.
 3. Set that whole string as `SIGNALRADAR_PRO_KEY` in the MCP client environment.
 
@@ -42,26 +42,28 @@ A missing key, a random string, a bad signature, or an expired key stays on the 
 }
 ```
 
-The same key and the same checkout are meant for [competitor-pain-mcp](https://github.com/seanxin126/competitor-pain-mcp) as well. One SignalRadar Pro purchase unlocks both servers when that repo verifies the same key format (below). Do not put a Paddle API key in the MCP config.
+The same key is meant for [competitor-pain-mcp](https://github.com/seanxin126/competitor-pain-mcp) as well. One SignalRadar Pro purchase unlocks both servers when that repo's public key is the matching Ed25519 key and it verifies the shared format below. Do not put a Paddle API key in the MCP config.
 
 ## Key format (shared)
+
+New keys use the format competitor-pain-mcp verifies. This server also still accepts an older key whose signature covers the raw JSON bytes `{exp, product, sub, v}`.
 
 | Field | Value |
 | :--- | :--- |
 | Token | `SRPRO1.<base64url payload>.<base64url signature>` |
-| Signature | Ed25519 over the exact payload bytes |
-| Payload | JSON keys in order `exp`, `product`, `sub`, `v` |
+| Signature | Ed25519 over the base64url payload text |
+| Payload | JSON keys in order `v`, `product`, `plan`, `email`, `iat`, `exp` |
 | `product` | `signalradar-pro` |
-| `sub` | Buyer email from the Paddle transaction |
+| `plan` | `pro` |
+| `email` | Buyer email from the Paddle transaction |
 | `v` | `1` |
+| `iat` | Unix seconds when the key was signed. A clock more than 5 minutes ahead is rejected. |
 | `exp` | Unix seconds. The key stops working at this time. |
 | Customer env | `SIGNALRADAR_PRO_KEY` |
 
-`license.js` is the verifier. competitor-pain-mcp can copy `license.js` and `seller.config.js` and use the same public key.
-
 ## What the publisher must do before money can arrive
 
-Nothing in this repository charges a card yet. The checkout URL and the license public key are placeholders. Fill them in after creating the Paddle account. Do not commit `signalradar-pro-private.pem`.
+`seller.config.js` already has the public checkout URL and the Ed25519 public key. Do not generate a new keypair, and do not commit `signalradar-pro-private.pem`. Issuing a key still requires the private key that matches the published public key, on your machine only.
 
 ### Paddle (payment and CNY payout)
 
@@ -70,25 +72,19 @@ Paddle is the merchant of record. Its help center lists **CNY** as a payout curr
 1. Create a **Paddle Billing** seller account as an individual (not Paddle Classic; Classic is closed to new sellers).
 2. Finish identity verification (government ID, and proof of address if Paddle asks). Individuals are not asked for a company registration.
 3. In payout / transfer settings, choose **Bank/Wire Transfer** and transfer currency **CNY**. The account name must match the verified legal name. Avoid special characters in bank fields.
-4. Publish an HTTPS page that Paddle can review. It must show SignalRadar Pro at **$10/month**, what free vs Pro includes, your legal name, terms, a refund policy, and a privacy policy. `checkout.html` in this repo is a starter for that page. Replace every `REPLACE_WITH_` value on it, including `REPLACE_WITH_YOUR_LEGAL_NAME`, terms, refund, privacy, `REPLACE_WITH_PADDLE_CLIENT_TOKEN`, and `REPLACE_WITH_PADDLE_PRICE_ID`. The current GitHub Pages site is not a checkout.
+4. The buyer URL is `https://seanxin126.github.io/signalradar/#pro`. That live page still has no `#pro` checkout and does not load Paddle.js. It has to show SignalRadar Pro at **$10/month**, your legal name, terms, a refund policy, and a privacy policy, and it has to open Paddle Checkout for price `pri_01m9tjm4enjy1318m6t366rv39` with client token `live_5b12e94dfba4a69d6c66fd02ad7`. Both of those values are public and are already in `checkout.html`.
 5. Submit that site under **Paddle → My account → Settings → Website approval**.
 6. Set **Checkout → Checkout configuration → Default payment link** to that approved page. Sandbox and live are separate; set the one you are using.
-7. Create one product, for example **SignalRadar Pro**, and one recurring price of **$10 USD per month**. Use this single price for both MCP servers. Do not add a second product if one purchase should unlock both.
-8. Create a client-side token under **Paddle → My account → Settings → Authentication → Client-side tokens**. Live tokens start with `live_`. Sandbox tokens start with `test_`. Put it only in the hosted `checkout.html`. It is public. Do not put a secret API key in this repo or in the HTML file.
-9. Copy the price id (`pri_...`) into `checkout.html`.
-10. Put the customer-facing checkout URL into `seller.config.js` as `paddleCheckoutUrl`, or set `PADDLE_CHECKOUT_URL` in the environment you ship:
-    - If the live account offers **Hosted checkout**, create one and paste the URL Paddle shows. Live URLs look like `https://pay.paddle.io/checkout/hsc_...`. Sandbox URLs use `https://sandbox-pay.paddle.io/checkout/hsc_...`. Do not invent the id.
-    - If live hosted checkout is not available on the account, use the `https://` URL of the approved page that hosts `checkout.html`.
-    - Leave the `REPLACE_WITH_PADDLE_HOSTED_CHECKOUT_ID` placeholder in place until that URL exists. While it is still there, the server tells buyers the link is not live.
+7. Use one product, SignalRadar Pro, at **$10 USD per month**, for both MCP servers. The price id above is the one this repo expects.
 
 ### License keys (manual, on your machine)
 
 Paddle will email you when a transaction completes. It will not email the buyer a Pro key. There is no public Paddle endpoint this program can call to check a purchase without a server and an API secret, so this repo does not do that.
 
-1. On your own computer, run `node issue-license.js keygen`. It writes `signalradar-pro-private.pem` and prints the public key. Keep the private key offline. Never commit it, never paste it into the MCP, and never put it on a webhook host.
-2. Paste the printed public key into `seller.config.js` as `licensePublicKeyPem`, or set `SIGNALRADAR_LICENSE_PUBLIC_KEY` where the server runs. This value is public. Until it replaces `REPLACE_WITH_ED25519_PUBLIC_KEY_PEM`, every key stays on the free tier.
-3. Ship that build to customers yourself. This change does not publish to npm or any marketplace.
-4. When Paddle shows a completed transaction, issue a key and email it to the buyer address on that transaction:
+1. Keep the private key that matches the public key in `seller.config.js` offline. Do not run `keygen` again. A new keypair would not match the key buyers' servers already trust.
+2. competitor-pain-mcp must use the same key. Its verifier expects the raw Ed25519 JWK `x` value, not the PEM. For this public key that value is `Y5nK9aRTawMDqfgxrfZ1N7HfrGHa_oPIpe2Brr48hL4`.
+3. Ship this build to customers yourself. This change does not publish to npm or any marketplace.
+4. When Paddle shows a completed transaction, issue a key with that existing private key and email it to the buyer address on that transaction:
 
 ```bash
 node issue-license.js issue --email buyer@example.com --days 35

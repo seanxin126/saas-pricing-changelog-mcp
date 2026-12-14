@@ -26,17 +26,16 @@
   <p>REPLACE_WITH_PRIVACY_POLICY. Say that checkout is handled by Paddle and that the license key is tied to the email on the Paddle transaction.</p>
 
   <!--
-    Replace the two script placeholders before this page can charge anyone.
-    Client token: Paddle → My account → Settings → Authentication → Client-side tokens.
-      Live tokens start with live_. Sandbox tokens start with test_.
-      This token is public. Do not put a Paddle API key in this file.
-    Price id: the pri_ id of the $10/month SignalRadar Pro price.
+    Buyers are sent to https://seanxin126.github.io/signalradar/#pro.
+    This file is a spare page with the public client token and price id filled in.
+    The client-side token below is public. Do not put a Paddle API key in this file.
+    Price id is the $10/month SignalRadar Pro price.
     For sandbox, uncomment Paddle.Environment.set("sandbox") before Initialize.
   -->
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <script>
-    const PADDLE_CLIENT_TOKEN = "REPLACE_WITH_PADDLE_CLIENT_TOKEN";
-    const PADDLE_PRICE_ID = "REPLACE_WITH_PADDLE_PRICE_ID";
+    const PADDLE_CLIENT_TOKEN = "live_5b12e94dfba4a69d6c66fd02ad7";
+    const PADDLE_PRICE_ID = "pri_01m9tjm4enjy1318m6t366rv39";
     const ready = !PADDLE_CLIENT_TOKEN.includes("REPLACE_WITH") && !PADDLE_PRICE_ID.includes("REPLACE_WITH");
     if (ready && window.Paddle) {
       // Paddle.Environment.set("sandbox");

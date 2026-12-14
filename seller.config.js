@@ -1,16 +1,11 @@
 // Public seller settings. These ship with the server. They are not secrets.
-// Replace every REPLACE_WITH value after the Paddle account exists.
-// Leave them as written until then: Pro stays off, and the free tier still runs.
+// The checkout URL is the public landing page. The key below is the Ed25519
+// public key only. Do not replace it with a newly generated key, and do not
+// put the private key in this file.
 export const sellerConfig = {
-  // Paste the checkout URL Paddle gives you. Do not invent an id.
-  // Hosted checkout (if your live account has it) looks like:
-  //   https://pay.paddle.io/checkout/hsc_...
-  // Sandbox hosted checkout uses https://sandbox-pay.paddle.io/checkout/hsc_...
-  // If live hosted checkout is not available, use the https URL of the approved
-  // page that opens Paddle Checkout (checkout.html in this repo).
-  paddleCheckoutUrl: "https://pay.paddle.io/checkout/REPLACE_WITH_PADDLE_HOSTED_CHECKOUT_ID",
+  paddleCheckoutUrl: "https://seanxin126.github.io/signalradar/#pro",
 
-  // Ed25519 SPKI public key from `node issue-license.js keygen`.
-  // Paste the public key only. Keep signalradar-pro-private.pem offline.
-  licensePublicKeyPem: "REPLACE_WITH_ED25519_PUBLIC_KEY_PEM",
+  licensePublicKeyPem: `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAY5nK9aRTawMDqfgxrfZ1N7HfrGHa/oPIpe2Brr48hL4=
+-----END PUBLIC KEY-----`,
 };

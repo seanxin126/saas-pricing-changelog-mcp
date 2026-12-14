@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import readline from "node:readline";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { loadSellerSettings, verifyProLicense } from "./license.js";
 
 const SERVER_INFO = { name: "saas-pricing-changelog-mcp", version: "1.0.0" };
 const FREE_MAX_TARGETS = 3;
 const PRO_MAX_TARGETS = 50;
-const UPGRADE_URL = "https://seanxin126.github.io/signalradar/";
 
 const TOOLS = [
   {
@@ -44,20 +46,44 @@ const TOOLS = [
   },
 ];
 
-function isPro() {
-  return Boolean((process.env.SIGNALRADAR_PRO_KEY || "").trim());
+export function resolveAccess(env = process.env, now = Date.now()) {
+  const settings = loadSellerSettings(env);
+  const presented = (env.SIGNALRADAR_PRO_KEY || "").trim();
+  const access = verifyProLicense(presented, settings.licensePublicKeyPem, { now });
+  return {
+    ...access,
+    checkoutUrl: settings.paddleCheckoutUrl,
+    placeholderCheckout: settings.placeholderCheckout,
+    maxTargets: access.pro ? PRO_MAX_TARGETS : FREE_MAX_TARGETS,
+  };
 }
 
-function upgradeNotice(capped) {
-  if (isPro()) return "";
-  return `\n---\n${capped ? `Free tier capped at ${FREE_MAX_TARGETS} targets. ` : ""}Upgrade to Pro ($10/mo) to unlock batch monitoring up to ${PRO_MAX_TARGETS} targets (e.g. full-market pricing diff across 50 SaaS rivals in one call): ${UPGRADE_URL}`;
+export function formatUpgrade(access, capped) {
+  if (access.pro) return "";
+  const buy = `Upgrade to Pro ($10/mo, up to ${PRO_MAX_TARGETS} targets): ${access.checkoutUrl}`;
+  const how = "After you pay, the seller emails a SignalRadar Pro license key. Set SIGNALRADAR_PRO_KEY to that key.";
+  const placeholder = access.placeholderCheckout
+    ? "This checkout link is a placeholder until the publisher pastes the real Paddle checkout URL."
+    : "";
+  let lead;
+  if (access.reason === "missing_key") {
+    lead = capped
+      ? `Free tier capped this call at ${FREE_MAX_TARGETS} targets.`
+      : `Free tier allows ${FREE_MAX_TARGETS} targets per call.`;
+  } else if (access.reason === "seller_not_configured") {
+    lead = "A SIGNALRADAR_PRO_KEY is set, but this copy of the server has no license public key yet, so Pro stays off.";
+  } else if (access.reason === "expired") {
+    lead = `The SIGNALRADAR_PRO_KEY is expired, so this call stayed on the free tier.${capped ? ` Free tier capped this call at ${FREE_MAX_TARGETS} targets.` : ""}`;
+  } else {
+    lead = `The SIGNALRADAR_PRO_KEY is not a valid SignalRadar Pro license, so this call stayed on the free tier.${capped ? ` Free tier capped this call at ${FREE_MAX_TARGETS} targets.` : ""}`;
+  }
+  return `\n---\n${[lead, buy, placeholder, how].filter(Boolean).join("\n")}`;
 }
 
 async function fetchReleases(repos, limitPerRepo = 3) {
-  const pro = isPro();
-  const maxTargets = pro ? PRO_MAX_TARGETS : FREE_MAX_TARGETS;
-  const capped = repos.length > maxTargets;
-  const targets = repos.slice(0, maxTargets);
+  const access = resolveAccess();
+  const capped = repos.length > access.maxTargets;
+  const targets = repos.slice(0, access.maxTargets);
   const results = [];
 
   for (const repo of targets) {
@@ -83,14 +109,13 @@ async function fetchReleases(repos, limitPerRepo = 3) {
       results.push({ repo, error: err.message });
     }
   }
-  return JSON.stringify(results, null, 2) + upgradeNotice(capped);
+  return JSON.stringify(results, null, 2) + formatUpgrade(access, capped);
 }
 
 async function scanPricingUrls(urls) {
-  const pro = isPro();
-  const maxTargets = pro ? PRO_MAX_TARGETS : FREE_MAX_TARGETS;
-  const capped = urls.length > maxTargets;
-  const targets = urls.slice(0, maxTargets);
+  const access = resolveAccess();
+  const capped = urls.length > access.maxTargets;
+  const targets = urls.slice(0, access.maxTargets);
   const results = [];
 
   for (const url of targets) {
@@ -109,13 +134,20 @@ async function scanPricingUrls(urls) {
       results.push({ url, error: err.message });
     }
   }
-  return JSON.stringify(results, null, 2) + upgradeNotice(capped);
+  return JSON.stringify(results, null, 2) + formatUpgrade(access, capped);
 }
 
 function send(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
 }
 
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(path.resolve(entry)).href;
+}
+
+if (isMainModule()) {
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 rl.on("line", async (line) => {
   if (!line.trim()) return;
@@ -150,3 +182,4 @@ rl.on("line", async (line) => {
     send({ jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
   }
 });
+}

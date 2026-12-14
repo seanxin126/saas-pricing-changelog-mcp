@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SignalRadar Pro — $10/month</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <h1>SignalRadar Pro</h1>
+  <p><strong>$10 per month.</strong> One SignalRadar Pro key unlocks saas-pricing-changelog-mcp (50 targets per call). The same key format is what competitor-pain-mcp should accept, so this one purchase can unlock both.</p>
+  <p>Free tier on saas-pricing-changelog-mcp: 3 targets per call, no key required.</p>
+  <p><a href="#" id="buy">Buy SignalRadar Pro</a></p>
+  <p id="status"></p>
+  <p>Paddle emails a receipt. It does not email a license key. The seller sends the key after payment. Set <code>SIGNALRADAR_PRO_KEY</code> to that key in the MCP client.</p>
+
+  <h2>Seller</h2>
+  <p>REPLACE_WITH_YOUR_LEGAL_NAME. Paddle's website review expects the seller's legal name on this page.</p>
+
+  <h2>Terms of service</h2>
+  <p>REPLACE_WITH_TERMS. Name the seller, the $10/month price, and what Pro unlocks.</p>
+
+  <h2>Refund policy</h2>
+  <p>REPLACE_WITH_REFUND_POLICY.</p>
+
+  <h2>Privacy policy</h2>
+  <p>REPLACE_WITH_PRIVACY_POLICY. Say that checkout is handled by Paddle and that the license key is tied to the email on the Paddle transaction.</p>
+
+  <!--
+    Buyers are sent to https://signalradar.seanxin.qzz.io/.
+    This file is a spare page with the public client token and price id filled in.
+    The client-side token below is public. Do not put a Paddle API key in this file.
+    Price id is the $10/month SignalRadar Pro price.
+    For sandbox, uncomment Paddle.Environment.set("sandbox") before Initialize.
+  -->
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <script>
+    const PADDLE_CLIENT_TOKEN = "live_5b12e94dfba4a69d6c66fd02ad7";
+    const PADDLE_PRICE_ID = "pri_01m9tjm4enjy1318m6t366rv39";
+    const ready = !PADDLE_CLIENT_TOKEN.includes("REPLACE_WITH") && !PADDLE_PRICE_ID.includes("REPLACE_WITH");
+    if (ready && window.Paddle) {
+      // Paddle.Environment.set("sandbox");
+      Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+    }
+    document.getElementById("buy").addEventListener("click", (event) => {
+      event.preventDefault();
+      if (!ready || !window.Paddle) {
+        document.getElementById("status").textContent = "Checkout is not configured yet. The seller still needs to set the Paddle client token and price id.";
+        return;
+      }
+      Paddle.Checkout.open({ items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }] });
+    });
+  </script>
+</body>
+</html>

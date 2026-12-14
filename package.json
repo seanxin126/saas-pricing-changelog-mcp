@@ -1,0 +1,25 @@
+{
+  "name": "saas-changelog-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP server that tracks SaaS competitor pricing, changelog, and GitHub release changes for B2B teams",
+  "type": "module",
+  "bin": {
+    "saas-changelog-mcp": "index.js"
+  },
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "changelog",
+    "saas",
+    "competitor",
+    "pricing",
+    "github-releases",
+    "b2b"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

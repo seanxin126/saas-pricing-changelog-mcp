@@ -16,7 +16,7 @@ Zero-dependency MCP server that monitors SaaS competitor **Pricing Pages**, **Ch
 
 Checkout:
 
-https://seanxin126.github.io/signalradar/#pro
+https://signalradar.seanxin.qzz.io/
 
 Paddle takes the payment. Paddle Billing does not create or validate license keys, and new sellers cannot use Paddle Classic (the old product that emailed keys). This server checks an Ed25519 signature locally, so it does not need a license server. **Issuing keys is manual:** after Paddle shows a paid transaction, the publisher runs `issue-license.js` and emails the key.
 
@@ -72,7 +72,7 @@ Paddle is the merchant of record. Its help center lists **CNY** as a payout curr
 1. Create a **Paddle Billing** seller account as an individual (not Paddle Classic; Classic is closed to new sellers).
 2. Finish identity verification (government ID, and proof of address if Paddle asks). Individuals are not asked for a company registration.
 3. In payout / transfer settings, choose **Bank/Wire Transfer** and transfer currency **CNY**. The account name must match the verified legal name. Avoid special characters in bank fields.
-4. The buyer URL is `https://seanxin126.github.io/signalradar/#pro`. That live page still has no `#pro` checkout and does not load Paddle.js. It has to show SignalRadar Pro at **$10/month**, your legal name, terms, a refund policy, and a privacy policy, and it has to open Paddle Checkout for price `pri_01m9tjm4enjy1318m6t366rv39` with client token `live_5b12e94dfba4a69d6c66fd02ad7`. Both of those values are public and are already in `checkout.html`.
+4. The buyer URL is `https://signalradar.seanxin.qzz.io/`. Paddle approved this domain. It has to show SignalRadar Pro at **$10/month**, your legal name, terms, a refund policy, and a privacy policy, and it has to open Paddle Checkout for price `pri_01m9tjm4enjy1318m6t366rv39` with client token `live_5b12e94dfba4a69d6c66fd02ad7`. Both of those values are public and are already in `checkout.html`.
 5. Submit that site under **Paddle → My account → Settings → Website approval**.
 6. Set **Checkout → Checkout configuration → Default payment link** to that approved page. Sandbox and live are separate; set the one you are using.
 7. Use one product, SignalRadar Pro, at **$10 USD per month**, for both MCP servers. The price id above is the one this repo expects.

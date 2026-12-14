@@ -144,7 +144,7 @@ test("resolveAccess: valid key raises the cap to 50", () => {
 
 test("upgrade message contains the checkout link", () => {
   const missing = formatUpgrade(resolveAccess({}), true);
-  assert.match(missing, /https:\/\/seanxin126\.github\.io\/signalradar\/#pro/);
+  assert.match(missing, /https:\/\/signalradar\.seanxin\.qzz\.io\//);
   assert.doesNotMatch(missing, /placeholder/i);
   assert.match(missing, /Free tier capped/);
 
@@ -208,7 +208,7 @@ function verifyLikeCompetitorPain(token, publicPem, now = Date.now()) {
 }
 
 test("configured seller settings are the public checkout URL and public key", () => {
-  assert.equal(sellerConfig.paddleCheckoutUrl, "https://seanxin126.github.io/signalradar/#pro");
+  assert.equal(sellerConfig.paddleCheckoutUrl, "https://signalradar.seanxin.qzz.io/");
   assert.match(sellerConfig.licensePublicKeyPem, /BEGIN PUBLIC KEY/);
   assert.doesNotMatch(sellerConfig.licensePublicKeyPem, /PRIVATE KEY/);
   const access = verifyProLicense("not-a-real-key", sellerConfig.licensePublicKeyPem);
